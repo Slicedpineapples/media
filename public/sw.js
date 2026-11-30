@@ -1,10 +1,17 @@
-const CACHE_NAME = 'share-pwa-v4';
+const CACHE_NAME = 'share-pwa-v10';
 const APP_SHELL = [
   '/',
   '/dashboard',
   '/css/dashboard.css',
+  '/css/finder-desktop.css',
+  '/css/finder-mobile.css',
+  '/css/landing.css',
+  '/js/landing-demo.js',
+  '/js/landing-theme.js',
   '/js/dashboard.js',
   '/js/components/explorer.js',
+  '/js/components/desktop-finder.js',
+  '/js/components/mobile-finder.js',
   '/js/components/media-preview.js',
   '/js/utils/format.js',
   '/offline.html',

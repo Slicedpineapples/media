@@ -4,6 +4,12 @@ Share is a lightweight media hosting and link-sharing platform by Software Pulse
 
 It provides a centralized workspace for storing approved media assets, then converting those assets into clean shareable URLs.
 
+## Local development
+
+Run `npm install` once, then `npm run dev`. Open http://localhost:8005 (or the port configured in `.env`). Node automatically restarts when server code changes. HTML, CSS, and browser JavaScript are served from `public/`; refresh the browser to see edits. This command does not automatically reload the browser.
+
+For CSS or JavaScript changes hidden by the PWA cache, unregister the service worker in browser developer tools under Application → Service Workers, then reload.
+
 ## Overview
 
 Share is designed for teams and individuals who need a straightforward asset management layer for organizing media and distributing files through direct links.

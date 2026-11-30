@@ -1,10 +1,6 @@
-import {
-  createBreadcrumbs,
-  createExplorerItem,
-  createFileHeader,
-  createFileSort,
-  createSectionHeader,
-} from './components/explorer.js';
+import { createMobileFinder } from './components/mobile-finder.js';
+import { createDesktopFinder } from './components/desktop-finder.js';
+import { createBreadcrumbs } from './components/explorer.js';
 import { emptyPreview, mediaPreview } from './components/media-preview.js';
 import { escapeHtml, formatBytes, formatDate } from './utils/format.js';
 
@@ -30,7 +26,6 @@ let currentContents = { folder: '', parent: '', folders: [], files: [] };
 let historyBack = initialFolder ? [''] : [];
 let historyForward = [];
 let selectMode = false;
-let fileSort = 'newest';
 const selectedItems = new Map();
 
 async function loadFiles(folder = currentFolder, options = {}) {
@@ -79,74 +74,23 @@ async function loadLegacyFiles() {
 }
 
 function renderExplorer({ folder, folders, files }) {
-  const list = document.getElementById('fileList');
-  const count = document.getElementById('fileCount');
-  const query = searchInput.value.trim().toLowerCase();
-  const matches = item => !query || item.name.toLowerCase().includes(query);
-  const visibleFolders = folders.filter(matches);
-  const visibleFiles = folder ? files.filter(matches).sort(compareFiles) : [];
-  const total = visibleFolders.length + visibleFiles.length;
-  count.textContent = total ? `${visibleFolders.length} folder${visibleFolders.length === 1 ? '' : 's'} · ${visibleFiles.length} file${visibleFiles.length === 1 ? '' : 's'}` : '';
-  renderBreadcrumbs(folder);
-
-  if (!visibleFolders.length && !visibleFiles.length) {
-    list.innerHTML = `<div class="empty-state"><p>${folder ? 'Empty folder' : 'No folders yet'}</p><span>${folder ? 'Upload something above or create a folder' : 'Create a folder to begin'}</span></div>`;
+  if (!mobileQuery.matches) {
+    renderBreadcrumbs(folder);
+    desktopFinder.render({ folder, folders, files, query: searchInput.value });
     return;
   }
-
-  list.innerHTML = '';
-  list.classList.toggle('selecting', selectMode);
-
-  const folderRows = visibleFolders.map(item => ({ type: 'folder', ...item }));
-  if (folderRows.length) {
-    list.appendChild(createSectionHeader('Folders', folderRows.length));
-
-    const folderGrid = document.createElement('div');
-    folderGrid.className = 'folder-grid';
-    folderGrid.classList.toggle('selecting', selectMode);
-    folderRows.forEach((entry, i) => folderGrid.appendChild(renderItem(entry, i)));
-    list.appendChild(folderGrid);
-  }
-
-  if (visibleFiles.length) {
-    const sort = createFileSort(fileSort, value => {
-      fileSort = value;
-      renderExplorer(currentContents);
-    });
-    list.appendChild(createSectionHeader('Files', visibleFiles.length, sort));
-    list.appendChild(createFileHeader());
-  }
-
-  visibleFiles.forEach((entry, i) => {
-    list.appendChild(renderItem({ type: 'file', ...entry }, i));
-  });
-}
-
-function compareFiles(a, b) {
-  if (fileSort === 'name') {
-    return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-  }
-
-  const aTime = Date.parse(a.uploadedAt) || 0;
-  const bTime = Date.parse(b.uploadedAt) || 0;
-  return fileSort === 'oldest' ? aTime - bTime : bTime - aTime;
+  renderBreadcrumbs(folder);
+  mobileFinder.render({ folder, folders, files, query: searchInput.value, selectMode });
 }
 
 async function copyFileUrl(url, options = {}) {
-  await navigator.clipboard.writeText(url);
-  if (!options.silent) setStatus('Link copied.', 'success');
-}
-
-function renderItem(entry, index) {
-  return createExplorerItem(entry, index, {
-    isMobile: mobileQuery.matches,
-    isSelected: selectedItems.has(itemKey(entry)),
-    selectMode,
-    onCopy: url => copyFileUrl(url, { silent: true }),
-    onNavigate: navigateTo,
-    onPreview: showPreview,
-    onToggleSelection: toggleSelection,
-  });
+  try {
+    await navigator.clipboard.writeText(url);
+    if (!options.silent) setStatus('Link copied.', 'success');
+  } catch {
+    setStatus('Could not copy the link. Check clipboard permissions.', 'error');
+    throw new Error('Clipboard unavailable');
+  }
 }
 
 function renderBreadcrumbs(folder) {
@@ -455,6 +399,11 @@ function closeMobileActions() {
 function runMobileAction(action) {
   closeMobileActions();
 
+  if (action === 'view-list' || action === 'view-grid') {
+    mobileFinder.setView(action === 'view-grid' ? 'grid' : 'list');
+    return;
+  }
+
   if (action === 'new-folder') {
     createFolder();
     return;
@@ -520,15 +469,13 @@ function clearPreview() {
 }
 
 function updatePreviewLayout(contents) {
-  if (mobileQuery.matches || !contents.folder) {
+  if (mobileQuery.matches) {
     currentPreviewPath = '';
     explorerBody.classList.remove('preview-open');
     previewPanel.classList.remove('open');
     return;
   }
 
-  explorerBody.classList.add('preview-open');
-  previewPanel.classList.add('open');
   syncPreviewWithContents(contents);
 }
 
@@ -547,9 +494,11 @@ function toggleSelection(item, element) {
   if (selectedItems.has(key)) {
     selectedItems.delete(key);
     element.classList.remove('selected');
+    element.setAttribute('aria-selected', 'false');
   } else {
-    selectedItems.set(key, { type: item.type, path: item.path });
+    selectedItems.set(key, item);
     element.classList.add('selected');
+    element.setAttribute('aria-selected', 'true');
   }
   updateToolbar();
 }
@@ -575,7 +524,7 @@ async function deleteSelected() {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ items }),
+      body: JSON.stringify({ items: items.map(({ type, path }) => ({ type, path })) }),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -594,7 +543,7 @@ async function deleteSelected() {
 }
 
 function updateToolbar() {
-  dirTitle.textContent = currentFolder ? currentFolder.split('/').pop() : 'Home';
+  dirTitle.textContent = currentFolder ? currentFolder.split('/').pop() : 'All folders';
   backBtn.disabled = !historyBack.length;
   forwardBtn.disabled = !historyForward.length;
   uploadBtn.disabled = !currentFolder;
@@ -602,6 +551,9 @@ function updateToolbar() {
   deleteBtn.disabled = !selectedItems.size;
   mobileSelectAction.textContent = selectMode ? 'Done' : 'Select';
   mobileDeleteAction.disabled = !selectedItems.size;
+  mobileFinder.updateSelection(selectMode);
+  mobileActionsMenu.querySelector('[data-mobile-action="upload-file"]').disabled = !currentFolder;
+  mobileActionsMenu.querySelector('[data-mobile-action="upload-folder"]').disabled = !currentFolder;
   currentFolderNote.textContent = currentFolder ? `Uploading into /${currentFolder}` : '';
 }
 
@@ -631,5 +583,37 @@ function setStatus(msg, type) {
   }, 3000);
 }
 
+const desktopFinder = createDesktopFinder({
+  token,
+  onNavigate: navigateTo,
+  onCopy: copyFileUrl,
+  onPreview: showPreview,
+  onClearPreview: clearPreview,
+  onDelete: deleteSelected,
+  onNewFolder: createFolder,
+  onStatus: setStatus,
+  onSelection(entries) {
+    selectedItems.clear();
+    entries.forEach(entry => selectedItems.set(itemKey(entry), entry));
+    updateToolbar();
+  },
+  onBack: () => backBtn.click(),
+  onForward: () => forwardBtn.click(),
+});
+const mobileFinder = createMobileFinder({
+  onNavigate: navigateTo,
+  onPreview: file => desktopFinder.quickLook(file),
+  onCopy: copyFileUrl,
+  onToggleSelection: toggleSelection,
+  onToggleSelectMode: toggleSelectMode,
+  getSelection: () => selectedItems,
+  onSelectAll(entries) {
+    selectedItems.clear();
+    entries.forEach(entry => selectedItems.set(itemKey(entry), entry));
+    updateToolbar();
+  },
+  onDelete: deleteSelected,
+  onUpload: () => uploadBtn.click(),
+});
 updateUploadTarget();
 loadFiles(initialFolder, { skipHistory: true });

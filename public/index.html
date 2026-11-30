@@ -3,1052 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#f5f5f7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Share" />
   <meta name="format-detection" content="telephone=no" />
-  <title>Share - Software Pulses</title>
+  <title>Share — Media, with a link</title>
+  <meta name="description" content="A simple home for images, audio, and videos. Upload your media, copy a direct link, and share it wherever you need it." />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="apple-touch-icon" href="/icons/share-icon.svg" />
   <link rel="icon" href="/icons/share-icon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #000000;
-      --surface: #080808;
-      --surface-2: #0d0d0d;
-      --surface-3: #050505;
-      --border: rgba(255, 255, 255, 0.12);
-      --border-strong: rgba(255, 255, 255, 0.2);
-      --text: #f1f1f3;
-      --muted: #8d8e94;
-      --muted-2: #666870;
-      --blue: #6da5ff;
-      --blue-soft: rgba(109, 165, 255, 0.14);
-      --blue-border: rgba(109, 165, 255, 0.38);
-      --error: #ff7d6e;
-      --mono: 'IBM Plex Mono', monospace;
-      --serif: 'EB Garamond', Georgia, serif;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      min-height: 100vh;
-      overflow-x: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--mono);
-      text-rendering: geometricPrecision;
-      -webkit-font-smoothing: antialiased;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    button, input { font: inherit; }
-
-    button {
-      border: 0;
-      cursor: pointer;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    svg {
-      display: block;
-      flex: 0 0 auto;
-    }
-
-    .site-nav {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(0, 0, 0, 0.9);
-      backdrop-filter: blur(18px);
-    }
-
-    .nav-inner {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      width: min(100%, 1360px);
-      min-height: 70px;
-      margin: 0 auto;
-      padding: 0 48px;
-      gap: 28px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 16px;
-      width: fit-content;
-      color: var(--text);
-      font-weight: 600;
-      font-size: 13px;
-      letter-spacing: 0;
-    }
-
-    .brand svg {
-      width: 26px;
-      height: 26px;
-      color: var(--blue);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 34px;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0;
-    }
-
-    .nav-links a,
-    .nav-btn,
-    .hero-btn {
-      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
-    }
-
-    .nav-links a:hover { color: var(--text); }
-
-    .nav-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 14px;
-    }
-
-    .nav-btn,
-    .hero-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 38px;
-      padding: 0 16px;
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      background: transparent;
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0;
-      white-space: nowrap;
-    }
-
-    .nav-btn:hover,
-    .hero-btn:hover {
-      transform: translateY(-1px);
-      border-color: var(--blue-border);
-      background: var(--blue-soft);
-      color: #dceaff;
-    }
-
-    .page {
-      width: min(100%, 1240px);
-      margin: 0 auto;
-      padding: 58px 36px max(64px, env(safe-area-inset-bottom));
-    }
-
-    .hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 30px;
-      padding: 0 14px;
-      border: 1px solid rgba(109, 165, 255, 0.36);
-      border-radius: 999px;
-      background: rgba(109, 165, 255, 0.06);
-      color: var(--blue);
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0;
-    }
-
-    .badge svg {
-      width: 14px;
-      height: 14px;
-    }
-
-    h1 {
-      margin-top: 34px;
-      font-family: var(--serif);
-      font-size: 38px;
-      line-height: 1.05;
-      font-weight: 400;
-      letter-spacing: 0;
-    }
-
-    .hero-copy {
-      max-width: 760px;
-      margin-top: 20px;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.7;
-      font-weight: 400;
-      letter-spacing: 0;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 34px;
-    }
-
-    .hero-btn {
-      min-width: 150px;
-      min-height: 42px;
-      font-size: 11px;
-    }
-
-    .example-panel {
-      width: min(100%, 950px);
-      margin: 48px auto 0;
-      padding: 28px 36px 26px;
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      background: var(--surface);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
-    }
-
-    .panel-label {
-      color: var(--muted-2);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0;
-      text-align: center;
-      text-transform: uppercase;
-    }
-
-    .link-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 20px;
-      min-height: 50px;
-      margin-top: 18px;
-      padding: 0 24px 0 28px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--surface-2);
-      transition: border-color 0.18s ease, background 0.18s ease;
-    }
-
-    .link-row:hover {
-      border-color: var(--blue-border);
-      background: rgba(109, 165, 255, 0.12);
-    }
-
-    .example-url {
-      overflow: hidden;
-      color: var(--blue);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      font-size: 14px;
-      line-height: 1.2;
-      text-align: left;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      letter-spacing: 0;
-    }
-
-    .copy-action {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 34px;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0;
-    }
-
-    .copy-action:hover { color: var(--blue); }
-
-    .copy-action svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    .file-types {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 16px;
-      margin-top: 22px;
-    }
-
-    .file-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 30px;
-      padding: 0 12px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--surface-2);
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0;
-      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-
-    .file-pill:hover {
-      border-color: var(--blue-border);
-      background: var(--blue-soft);
-      color: #dceaff;
-    }
-
-    .file-pill svg {
-      width: 14px;
-      height: 14px;
-    }
-
-    .steps {
-      display: grid;
-      grid-template-columns: 1fr 94px 1fr 94px 1fr;
-      align-items: start;
-      width: min(100%, 660px);
-      margin: 48px auto 0;
-      gap: 20px;
-    }
-
-    .step {
-      display: grid;
-      justify-items: center;
-      gap: 12px;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0;
-    }
-
-    .step-number {
-      display: grid;
-      place-items: center;
-      width: 38px;
-      height: 38px;
-      border: 1px solid rgba(109, 165, 255, 0.34);
-      border-radius: 999px;
-      background: rgba(109, 165, 255, 0.1);
-      color: var(--blue);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .step-line {
-      height: 1px;
-      margin-top: 19px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
-    }
-
-    .features {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      margin-top: 70px;
-      border: 1px solid rgba(255, 255, 255, 0.03);
-      border-radius: 26px;
-      background: #000000;
-      overflow: hidden;
-    }
-
-    .feature {
-      min-height: 210px;
-      padding: 34px;
-      text-align: left;
-    }
-
-    .feature + .feature {
-      border-left: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .feature-icon {
-      display: grid;
-      place-items: center;
-      width: 38px;
-      height: 38px;
-      margin-bottom: 20px;
-      border-radius: 12px;
-      background: rgba(109, 165, 255, 0.12);
-      color: var(--blue);
-      transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
-    }
-
-    .feature:hover .feature-icon {
-      transform: translateY(-2px);
-      background: rgba(109, 165, 255, 0.2);
-      color: #dceaff;
-    }
-
-    .feature-icon svg {
-      width: 20px;
-      height: 20px;
-    }
-
-    .feature h2 {
-      color: var(--text);
-      font-size: 14px;
-      line-height: 1.15;
-      font-weight: 600;
-      letter-spacing: 0;
-    }
-
-    .feature p {
-      max-width: 300px;
-      margin-top: 14px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.7;
-      font-weight: 400;
-      letter-spacing: 0;
-    }
-
-    .site-footer {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px 18px;
-      margin: 54px auto 0;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0;
-    }
-
-    .site-footer a {
-      color: var(--muted);
-      transition: color 0.18s ease;
-    }
-
-    .site-footer a:hover { color: var(--blue); }
-
-    .footer-divider {
-      width: 1px;
-      height: 12px;
-      background: var(--border);
-    }
-
-    .modal {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background:
-        linear-gradient(180deg, rgba(109, 165, 255, 0.06), transparent 180px),
-        var(--bg);
-    }
-
-    .modal.open { display: flex; }
-
-    body.login-open {
-      overflow: hidden;
-    }
-
-    .login-panel {
-      width: min(100%, 360px);
-      padding: 24px;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: var(--surface);
-      box-shadow: 0 22px 70px rgba(0, 0, 0, 0.42);
-    }
-
-    .login-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 20px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .login-title-group {
-      display: grid;
-      gap: 10px;
-    }
-
-    .login-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      color: var(--blue);
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0;
-    }
-
-    .login-brand svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .login-header h2 {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0;
-    }
-
-    .login-header p {
-      display: none;
-    }
-
-    .close-btn {
-      display: grid;
-      place-items: center;
-      width: 34px;
-      height: 34px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text);
-      flex: 0 0 auto;
-      transition: background 0.18s ease, border-color 0.18s ease;
-    }
-
-    .close-btn:hover {
-      border-color: var(--blue-border);
-      background: var(--blue-soft);
-    }
-
-    .field { margin-bottom: 14px; }
-
-    label {
-      display: block;
-      margin-bottom: 8px;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0;
-    }
-
-    input {
-      width: 100%;
-      min-height: 44px;
-      padding: 0 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #000000;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    input::placeholder { color: #5f626b; }
-
-    input:focus {
-      border-color: var(--blue-border);
-      box-shadow: 0 0 0 4px rgba(109, 165, 255, 0.1);
-    }
-
-    .error-msg {
-      display: none;
-      margin-bottom: 16px;
-      padding: 12px 14px;
-      border: 1px solid rgba(255, 125, 110, 0.35);
-      border-radius: 10px;
-      background: rgba(255, 125, 110, 0.1);
-      color: #ffd1ca;
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.45;
-    }
-
-    .error-msg.visible { display: block; }
-
-    button[type="submit"] {
-      width: 100%;
-      min-height: 44px;
-      margin-top: 8px;
-      border-radius: 12px;
-      border-color: rgba(109, 165, 255, 0.42);
-      background: rgba(109, 165, 255, 0.14);
-      color: #dceaff;
-      font-size: 10px;
-    }
-
-    button[type="submit"]:hover {
-      background: rgba(109, 165, 255, 0.22);
-    }
-
-    .spinner {
-      display: none;
-      width: 16px;
-      height: 16px;
-      border: 2px solid rgba(255, 255, 255, 0.28);
-      border-top-color: var(--text);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-
-    button.loading .btn-text { display: none; }
-    button.loading .spinner { display: block; }
-    button:disabled { cursor: not-allowed; opacity: 0.64; }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-
-    @media (max-width: 1100px) {
-      .nav-inner {
-        min-height: 66px;
-        padding: 0 28px;
-      }
-
-      .nav-links {
-        gap: 28px;
-        font-size: 10px;
-      }
-
-      .nav-actions {
-        gap: 14px;
-      }
-
-      .nav-btn {
-        min-height: 36px;
-        padding: 0 14px;
-        font-size: 10px;
-      }
-
-      .page {
-        padding-top: 52px;
-      }
-
-      h1 {
-        font-size: 34px;
-      }
-
-      .hero-copy {
-        font-size: 13px;
-      }
-
-      .feature {
-        padding: 30px;
-      }
-
-      .feature p {
-        font-size: 12px;
-      }
-    }
-
-    @media (max-width: 820px) {
-      .site-nav {
-        position: sticky;
-      }
-
-      .nav-inner {
-        grid-template-columns: 1fr auto;
-        min-height: calc(58px + env(safe-area-inset-top));
-        padding: env(safe-area-inset-top) 16px 0;
-        gap: 12px;
-      }
-
-      .nav-links {
-        display: none;
-      }
-
-      .nav-actions {
-        gap: 8px;
-      }
-
-      .brand {
-        font-size: 12px;
-        gap: 10px;
-      }
-
-      .page {
-        padding: 34px 16px 44px;
-      }
-
-      .badge {
-        font-size: 10px;
-        max-width: 100%;
-        text-align: center;
-      }
-
-      h1 {
-        max-width: 340px;
-        margin-top: 26px;
-        font-size: 32px;
-      }
-
-      .hero-copy {
-        margin-top: 18px;
-        max-width: 340px;
-        font-size: 12px;
-      }
-
-      .hero-actions {
-        width: min(100%, 340px);
-        margin-top: 26px;
-      }
-
-      .hero-btn {
-        flex: 1 1 0;
-        min-width: 0;
-        min-height: 40px;
-        font-size: 10px;
-      }
-
-      .example-panel {
-        margin-top: 34px;
-        padding: 18px 14px;
-        border-radius: 16px;
-      }
-
-      .link-row {
-        grid-template-columns: 1fr;
-        gap: 8px;
-        min-height: auto;
-        padding: 14px;
-        border-radius: 12px;
-      }
-
-      .example-url {
-        font-size: 12px;
-        text-align: center;
-        text-overflow: clip;
-        white-space: normal;
-        overflow-wrap: anywhere;
-      }
-
-      .copy-action {
-        justify-content: center;
-      }
-
-      .file-types {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-      }
-
-      .file-pill {
-        justify-content: center;
-        border-radius: 12px;
-      }
-
-      .steps {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        width: min(100%, 340px);
-        gap: 8px;
-        margin-top: 36px;
-      }
-
-      .step-line {
-        display: none;
-      }
-
-      .features {
-        grid-template-columns: 1fr;
-        margin-top: 44px;
-        border-radius: 18px;
-      }
-
-      .feature + .feature {
-        border-left: 0;
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-      }
-
-      .feature {
-        min-height: auto;
-        padding: 24px 18px;
-      }
-
-      .site-footer {
-        flex-direction: column;
-        gap: 10px;
-        margin-top: 36px;
-        line-height: 1.5;
-        text-align: center;
-      }
-
-      .footer-divider {
-        display: none;
-      }
-
-      .login-panel {
-        width: min(100%, 340px);
-      }
-
-      .modal {
-        align-items: flex-start;
-        padding-top: calc(78px + env(safe-area-inset-top));
-      }
-    }
-
-    @media (max-width: 520px) {
-      .nav-inner {
-        min-height: calc(56px + env(safe-area-inset-top));
-        padding: env(safe-area-inset-top) 18px 0;
-      }
-
-      .brand {
-        gap: 10px;
-        font-size: 12px;
-      }
-
-      .brand svg {
-        width: 24px;
-        height: 24px;
-      }
-
-      .nav-btn {
-        min-height: 32px;
-        padding: 0 12px;
-        border-radius: 10px;
-        font-size: 9px;
-      }
-
-      .page {
-        padding: 30px 14px 40px;
-      }
-
-      .badge {
-        min-height: 30px;
-        padding: 0 12px;
-        font-size: 9px;
-      }
-
-      h1 {
-        font-size: 30px;
-      }
-
-      .hero-copy {
-        font-size: 12px;
-      }
-
-      .hero-actions {
-        width: 100%;
-        gap: 10px;
-      }
-
-      .hero-btn {
-        width: 100%;
-        flex-basis: 100%;
-      }
-
-      .panel-label,
-      .file-pill {
-        font-size: 9px;
-      }
-
-      .feature {
-        padding: 22px 16px;
-      }
-
-      .feature h2 {
-        font-size: 13px;
-      }
-
-      .feature p {
-        font-size: 12px;
-      }
-
-      .steps {
-        width: 100%;
-      }
-
-      .step {
-        font-size: 9px;
-      }
-
-      .step-number {
-        width: 34px;
-        height: 34px;
-      }
-
-      .login-panel {
-        padding: 20px;
-        border-radius: 16px;
-      }
-    }
-  </style>
+  <script src="/js/landing-theme.js"></script>
+  <link rel="stylesheet" href="/css/landing.css" />
 </head>
 <body>
-  <header class="site-nav">
-    <div class="nav-inner">
-      <a class="brand" href="#top" aria-label="Share home">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M3 7.5c0-1.1.9-2 2-2h4.35c.57 0 1.11.24 1.49.67l1.08 1.21c.38.43.92.67 1.49.67H19c1.1 0 2 .9 2 2v6.45c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-        </svg>
-        <span>Share</span>
-      </a>
-
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#example">Docs</a>
-        <!-- <a href="#features">Pricing</a> -->
-      </nav>
-
-      <div class="nav-actions">
-        <button class="nav-btn" type="button" id="sessionBtn" data-open-login>Sign in</button>
-        <!-- <button class="nav-btn" type="button" data-open-login>Get started</button> -->
-      </div>
-    </div>
-  </header>
-
-  <main class="page" id="top">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="badge">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="m13 2-8 12h6l-1 8 9-13h-6l0-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-        </svg>
-        Instant shareable links
-      </div>
-
-      <h1 id="hero-title">Your files, your rules.</h1>
-      <p class="hero-copy">
-        Store images, videos, and documents in one place, then share them with a single link.
-      </p>
-
-      <div class="hero-actions">
-        <button class="hero-btn" type="button" data-open-login>Open Share</button>
-        <a class="hero-btn" href="#example">See how it works</a>
-      </div>
-    </section>
-
-    <section class="example-panel" id="example" aria-label="Example share link">
-      <div class="panel-label">Example link</div>
-
-      <div class="link-row">
-        <div class="example-url">share.softwarepulses.com/p3k77</div>
-        <button class="copy-action" type="button" aria-label="Copy example link">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M9 9h9v11H9V9Z" stroke="currentColor" stroke-width="1.8" />
-            <path d="M6 15H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          Copy
-        </button>
-      </div>
-
-      <div class="file-types" aria-label="Supported file types">
-        <span class="file-pill">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11Z" stroke="currentColor" stroke-width="1.8" />
-            <path d="m5 17 4.2-4.2a1.6 1.6 0 0 1 2.26 0L13 14.34l1.15-1.15a1.6 1.6 0 0 1 2.26 0L20 16.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          Image
-        </span>
-        <span class="file-pill">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h8A2.5 2.5 0 0 1 17 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-8A2.5 2.5 0 0 1 4 15.5v-7Z" stroke="currentColor" stroke-width="1.8" />
-            <path d="m17 10.5 3-1.75v6.5l-3-1.75" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-          </svg>
-          Video
-        </span>
-        <span class="file-pill">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M7 3.8h6.2L18 8.6v11.6H7V3.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-            <path d="M13 4v5h5M9.5 13h5M9.5 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          Doc
-        </span>
-        <span class="file-pill">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M7 4h10v16H7V4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-            <path d="M11 4v3h2v3h-2v3h2v3h-2v4M10 20h4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-          </svg>
-          Archive
-        </span>
-      </div>
-    </section>
-
-    <section class="steps" aria-label="How Share works">
-      <div class="step">
-        <span class="step-number">1</span>
-        <span>Upload</span>
-      </div>
-      <div class="step-line" aria-hidden="true"></div>
-      <div class="step">
-        <span class="step-number">2</span>
-        <span>Generate link</span>
-      </div>
-      <div class="step-line" aria-hidden="true"></div>
-      <div class="step">
-        <span class="step-number">3</span>
-        <span>Share</span>
-      </div>
-    </section>
-
-    <section class="features" id="features" aria-label="Share features">
-      <article class="feature">
-        <div class="feature-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M12 4v10M8 10l4 4 4-4M5 19h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+  <div class="shell">
+    <header class="site-nav">
+      <a class="brand" href="/" aria-label="Share home"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7.5c0-1.1.9-2 2-2h4.35c.57 0 1.11.24 1.49.67l1.08 1.21c.38.43.92.67 1.49.67H19c1.1 0 2 .9 2 2v6.45c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg><span>Share</span></a>
+      <nav aria-label="Main navigation"><a href="#how-it-works">How it works</a><button type="button" id="sessionBtn" data-open-login>Sign in ↗</button></nav>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-intro">
+          <h1 id="hero-title">Your media.<br>One link.</h1>
+          <p class="hero-copy">Images, audio, video. Upload and share.</p>
+          <button class="hero-btn" type="button" data-open-login>Start sharing →</button>
         </div>
-        <h2>Upload any file</h2>
-        <p>Images, videos, documents, and archives - all stored in one secure place.</p>
-      </article>
-
-      <article class="feature">
-        <div class="feature-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M9.5 14.5 14.5 9.5M10.5 7.5l1-1a4 4 0 0 1 5.66 5.66l-1 1M13.5 16.5l-1 1a4 4 0 0 1-5.66-5.66l1-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
-          </svg>
+        <div class="demo" aria-labelledby="demo-title">
+          <div class="demo-header"><h2 id="demo-title">New share</h2><span class="metadata">Demo</span></div>
+          <div class="demo-body">
+            <button class="drop-zone" id="demoBrowse" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              <span class="desktop-drop">Drop a file</span><span class="mobile-drop">Choose a file</span><span class="browse-text">or browse</span>
+            </button>
+            <input id="demoFile" type="file" accept="image/*,audio/*,video/*" hidden />
+            <div class="demo-file">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><path d="m3 17 6-6 4 4 3-3 5 5" stroke="currentColor" stroke-width="1.5"/></svg>
+              <div class="file-info"><span id="demoName">studio-photo.jpg</span><span class="metadata" id="demoSize">2.4 MB · Sample</span></div>
+              <span class="file-status" id="demoFileStatus">Ready</span>
+            </div>
+            <label class="link-label" for="demoUrl">Example link</label>
+            <div class="demo-link"><input id="demoUrl" value="https://share.example/media/studio-photo.jpg" readonly /><button id="demoCopy" type="button">Copy link</button></div>
+            <p class="demo-note" id="demoStatus" role="status">Local demo. Nothing is uploaded.</p>
+          </div>
         </div>
-        <h2>Instant links</h2>
-        <p>Every upload gets a short, shareable URL - ready to copy and send.</p>
-      </article>
-
-      <article class="feature">
-        <div class="feature-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="m5 12 14-7-4 14-3-5-7-2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
-          </svg>
-        </div>
-        <h2>Share anywhere</h2>
-        <p>Works across devices, teams, and platforms without friction.</p>
-      </article>
-    </section>
-
+      </section>
+      <section class="how-it-works" id="how-it-works" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <ol class="steps">
+          <li><span class="step-number" aria-hidden="true">01</span><h3>Upload</h3><p>Sign in and add your media.</p></li>
+          <li><span class="step-number" aria-hidden="true">02</span><h3>Get a link</h3><p>Choose “Copy link” beside your file.</p></li>
+          <li><span class="step-number" aria-hidden="true">03</span><h3>Send it</h3><p>Anyone with the link can open it.</p></li>
+        </ol>
+      </section>
+    </main>
     <footer class="site-footer">
-      <span>a product of <a href="https://softwarepulses.com" target="_blank" rel="noopener">Software Pulses</a></span>
-      <span class="footer-divider" aria-hidden="true"></span>
-      <span>&copy; <span id="currentYear"></span> Share</span>
-      <span class="footer-divider" aria-hidden="true"></span>
-      <a href="https://softwarepulses.com/terms-of-use" target="_blank" rel="noopener">Legal</a>
+      <div class="footer-action"><button class="text-action" type="button" data-open-login>Start sharing →</button></div>
+      <div class="footer-meta"><span>By <a href="https://softwarepulses.com">SoftwarePulses</a></span><nav aria-label="Legal"><a href="https://softwarepulses.com/privacy-policy">Privacy</a><a href="https://softwarepulses.com/terms-of-use">Terms</a></nav><button class="theme-toggle" id="themeToggle" type="button" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg><span>Dark mode</span></button><span>© <span id="currentYear"></span> Share</span></div>
     </footer>
-  </main>
+  </div>
 
   <div class="modal" id="loginModal" aria-hidden="true">
     <div class="login-panel" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
@@ -1079,7 +93,6 @@
             name="username"
             type="text"
             autocomplete="username"
-            placeholder="admin"
             required
           />
         </div>
@@ -1115,6 +128,7 @@
     const currentYear = document.getElementById('currentYear');
     const sessionBtn = document.getElementById('sessionBtn');
     let activeSession = null;
+    let loginTrigger = null;
 
     currentYear.textContent = new Date().getFullYear();
 
@@ -1152,7 +166,7 @@
       activeSession = getActiveSession();
 
       if (!activeSession) {
-        sessionBtn.textContent = 'Sign in';
+        sessionBtn.textContent = 'Sign in ↗';
         sessionBtn.setAttribute('aria-label', 'Sign in');
         return;
       }
@@ -1166,22 +180,27 @@
     }
 
     function openLogin() {
+      applySessionState();
       if (activeSession) {
         openDashboard();
         return;
       }
 
+      loginTrigger = document.activeElement;
       modal.classList.add('open');
+      document.querySelector('.shell').inert = true;
       document.body.classList.add('login-open');
       modal.setAttribute('aria-hidden', 'false');
       clearError();
-      setTimeout(() => usernameInput.focus(), 80);
+      usernameInput.focus();
     }
 
     function closeLoginModal() {
+      document.querySelector('.shell').inert = false;
       modal.classList.remove('open');
       document.body.classList.remove('login-open');
       modal.setAttribute('aria-hidden', 'true');
+      loginTrigger?.focus();
     }
 
     function showError(msg) {
@@ -1203,6 +222,13 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab' && modal.classList.contains('open')) {
+        const controls = [...modal.querySelectorAll('button:not(:disabled), input')];
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
       if (e.key === 'Escape' && modal.classList.contains('open')) closeLoginModal();
     });
 
@@ -1246,6 +272,7 @@
       }
     });
   </script>
+  <script type="module" src="/js/landing-demo.js"></script>
   <script src="/pwa.js" defer></script>
 </body>
 </html>
