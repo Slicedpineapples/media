@@ -5,7 +5,7 @@ import { emptyPreview, mediaPreview } from './components/media-preview.js';
 import { escapeHtml, formatBytes, formatDate } from './utils/format.js';
 
 const token = localStorage.getItem('token');
-if (!token) window.location.href = '/';
+if (!token) window.location.replace('/');
 
 // Decode username from JWT payload (no lib needed)
 try {
@@ -16,7 +16,7 @@ try {
 document.getElementById('logoutBtn').addEventListener('click', () => {
   localStorage.removeItem('token');
   localStorage.removeItem('currentFolder');
-  window.location.href = '/';
+  window.location.replace('/');
 });
 
 // ── File list ─────────────────────────────────────────
@@ -32,7 +32,7 @@ async function loadFiles(folder = currentFolder, options = {}) {
   const list = document.getElementById('fileList');
   try {
     const res = await fetch(`/browse?folder=${encodeURIComponent(folder)}`, { headers: { Authorization: `Bearer ${token}` } });
-    if (res.status === 401) { localStorage.removeItem('token'); window.location.href = '/'; return; }
+    if (res.status === 401) { localStorage.removeItem('token'); window.location.replace('/'); return; }
     if (res.status === 404) {
       if (folder) {
         localStorage.removeItem('currentFolder');
@@ -61,7 +61,7 @@ async function loadFiles(folder = currentFolder, options = {}) {
 
 async function loadLegacyFiles() {
   const res = await fetch('/files', { headers: { Authorization: `Bearer ${token}` } });
-  if (res.status === 401) { localStorage.removeItem('token'); window.location.href = '/'; return; }
+  if (res.status === 401) { localStorage.removeItem('token'); window.location.replace('/'); return; }
   if (!res.ok) throw new Error('Files failed');
   const files = await res.json();
   currentFolder = '';
@@ -430,7 +430,7 @@ function runMobileAction(action) {
   if (action === 'logout') {
     localStorage.removeItem('token');
     localStorage.removeItem('currentFolder');
-    window.location.href = '/';
+    window.location.replace('/');
     return;
   }
 

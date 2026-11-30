@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Share" />
   <meta name="format-detection" content="telephone=no" />
+  <script src="/js/session-routing.js"></script>
   <title>Share — Media, with a link</title>
   <meta name="description" content="A simple home for images, audio, and videos. Upload your media, copy a direct link, and share it wherever you need it." />
   <link rel="manifest" href="/site.webmanifest" />
@@ -176,7 +177,7 @@
     }
 
     function openDashboard() {
-      window.location.href = '/dashboard';
+      window.location.replace('/dashboard');
     }
 
     function openLogin() {
@@ -263,7 +264,7 @@
 
         localStorage.setItem('token', data.token);
         localStorage.removeItem('currentFolder');
-        window.location.href = '/dashboard';
+        window.location.replace('/dashboard');
       } catch {
         showError('Could not reach the server. Try again.');
       } finally {

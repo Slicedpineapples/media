@@ -1,4 +1,4 @@
-const CACHE_NAME = 'share-pwa-v10';
+const CACHE_NAME = 'share-pwa-v11';
 const APP_SHELL = [
   '/',
   '/dashboard',
@@ -9,6 +9,7 @@ const APP_SHELL = [
   '/js/landing-demo.js',
   '/js/landing-theme.js',
   '/js/dashboard.js',
+  '/js/session-routing.js',
   '/js/components/explorer.js',
   '/js/components/desktop-finder.js',
   '/js/components/mobile-finder.js',
